@@ -44,7 +44,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
   actions: write
 
 jobs:
@@ -215,3 +215,12 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy cloudflare_dist --project-name=${{ secrets.CLOUDFLARE_PROJECT_NAME }}
+
+      - name: Commit reports
+        if: success()
+        run: |
+          git config user.name "trendradar-bot"
+          git config user.email "trendradar-bot@users.noreply.github.com"
+          git add output/ || true
+          if [ -f index.html ]; then git add index.html; fi
+          if git diff --cached --quiet; then echo "No report changes, skipping commit"; else git commit -m "chore: update hot news reports [skip ci]" && git push; fi
